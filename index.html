@@ -1,123 +1,291 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fale Client — Minecraft Visuals | Fale Loader</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fale Client [BETA] — Визуальный клиент и лаунчер для Minecraft</title>
+  <script src="https://tailwindcss.com"></script>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    :root { --bg: #07080c; --surface: rgba(255,255,255,0.03); --border: rgba(255,255,255,0.08); --accent: #8b5cf6; --accent-2: #38bdf8; --text: #f8fafc; --muted: #94a3b8; }
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-    html { scroll-behavior: smooth; }
-    body { background: var(--bg); color: var(--text); overflow-x: hidden; line-height: 1.6; }
-    .glow-bg { position: fixed; top: -150px; left: 50%; transform: translateX(-50%); width: 850px; height: 500px; background: radial-gradient(circle, rgba(139,92,246,0.24), rgba(56,189,248,0.08), transparent 70%); filter: blur(85px); z-index: -1; pointer-events: none; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 20px 8%; backdrop-filter: blur(14px); background: rgba(7,8,12,0.65); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
-    .brand { font-weight: 800; font-size: 1.4rem; }
-    .brand span { background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    nav a { color: var(--muted); text-decoration: none; margin-left: 26px; font-size: 0.95rem; transition: 0.2s; }
-    nav a:hover { color: var(--text); }
-    .hero { text-align: center; padding: 95px 8% 65px; max-width: 1100px; margin: 0 auto; }
-    .badge { display: inline-block; padding: 6px 15px; border-radius: 999px; background: rgba(139,92,246,0.14); border: 1px solid rgba(139,92,246,0.35); color: #c4b5fd; font-size: 0.85rem; font-weight: 600; margin-bottom: 22px; }
-    .hero h1 { font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 800; line-height: 1.1; margin-bottom: 20px; }
-    .hero h1 span { background: linear-gradient(90deg, #a78bfa, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .hero p { color: var(--muted); font-size: 1.15rem; max-width: 620px; margin: 0 auto 36px; }
-    .cta-buttons { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
-    .btn { padding: 15px 30px; border-radius: 12px; font-weight: 600; text-decoration: none; transition: 0.25s; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; border: none; font-size: 1rem; }
-    .btn-primary { background: linear-gradient(135deg, var(--accent), #6366f1); color: #fff; box-shadow: 0 10px 30px rgba(139,92,246,0.35); }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 15px 40px rgba(139,92,246,0.5); }
-    .btn-glass { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
-    .btn-glass:hover { background: rgba(255,255,255,0.08); }
-    .showcase { max-width: 960px; margin: 15px auto 80px; padding: 0 8%; }
-    .preview-box { aspect-ratio: 16/9; background: linear-gradient(145deg, #111420, #0b0d14); border: 1px solid var(--border); border-radius: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; color: var(--muted); box-shadow: 0 25px 70px rgba(0,0,0,0.65); }
-    .section { padding: 50px 8%; max-width: 1200px; margin: 0 auto; }
-    .section-title { text-align: center; font-size: 2rem; margin-bottom: 42px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 22px; }
-    .card { background: var(--surface); border: 1px solid var(--border); padding: 28px; border-radius: 18px; transition: 0.25s; }
-    .card:hover { border-color: rgba(139,92,246,0.45); transform: translateY(-4px); }
-    .card h3 { margin-bottom: 10px; font-size: 1.18rem; }
-    .card p { color: var(--muted); font-size: 0.95rem; }
-    .loader-banner { max-width: 1040px; margin: 60px auto 90px; padding: 42px; border-radius: 22px; background: linear-gradient(135deg, rgba(139,92,246,0.14), rgba(56,189,248,0.08)); border: 1px solid rgba(139,92,246,0.3); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 25px; }
-    .loader-info h2 { font-size: 1.75rem; margin-bottom: 8px; }
-    .loader-info p { color: var(--muted); max-width: 540px; }
-    footer { text-align: center; padding: 35px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--border); }
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; z-index: 999; padding: 20px; }
-    .modal-overlay.active { display: flex; }
-    .modal { background: #10131c; border: 1px solid var(--border); border-radius: 20px; max-width: 460px; width: 100%; padding: 32px; text-align: center; }
-    .modal h3 { font-size: 1.4rem; margin-bottom: 12px; }
-    .modal p { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
-    .steps-list { text-align: left; background: rgba(255,255,255,0.03); padding: 15px 18px; border-radius: 12px; margin-bottom: 24px; font-size: 0.9rem; color: #cbd5e1; }
-    .steps-list div { margin-bottom: 8px; }
+    :root {
+      --accent: #8b5cf6;
+      --accent-glow: rgba(139, 92, 246, 0.35);
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #07070a;
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(20, 20, 26, 0.65);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .glass:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 35px -10px var(--accent-glow);
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: all 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @keyframes floatGlow {
+      0%, 100% { transform: translate(-50%, 0px) scale(1); }
+      50% { transform: translate(-50%, -25px) scale(1.06); }
+    }
+    .bg-orb {
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      animation: floatGlow 7s ease-in-out infinite;
+    }
+    @keyframes rainbowFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .rainbow-bg {
+      background: linear-gradient(90deg, #a855f7, #ec4899, #06b6d4, #10b981, #f59e0b, #a855f7);
+      background-size: 300% 300%;
+      animation: rainbowFlow 5s ease infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.5); opacity: 0.5; }
+    }
+    .beta-dot {
+      animation: pulseDot 2s infinite;
+    }
+    .bg-grid {
+      background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
   </style>
 </head>
-<body>
-  <div class="glow-bg"></div>
-  <header>
-    <div class="brand">FALE <span>CLIENT</span></div>
-    <nav>
-      <a href="#visuals">Визуалы</a>
-      <a href="#loader">Fale Loader</a>
-    </nav>
+<body class="bg-grid antialiased selection:bg-violet-500/30 selection:text-violet-200">
+
+  <div class="fixed inset-0 -z-10 pointer-events-none">
+    <div id="ambient-orb" class="bg-orb absolute top-[-120px] left-1/2 w-[850px] h-[500px] rounded-full blur-[90px]"></div>
+  </div>
+
+  <header class="sticky top-0 z-50 bg-[#07070a]/80 backdrop-blur-xl border-b border-white/5">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3 font-extrabold text-lg tracking-wider">
+        <span id="logo-dot" class="w-3 h-3 rounded-full bg-violet-500 shadow-[0_0_15px_#8b5cf6]"></span>
+        <span>FALE CLIENT</span>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 border border-amber-500/30 tracking-widest">
+          BETA v1.0
+        </span>
+      </a>
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-400">
+        <a href="#preview" class="hover:text-white transition">Интерфейс</a>
+        <a href="#modules" class="hover:text-white transition">Модули</a>
+        <a href="#launcher" class="hover:text-white transition">О лаунчере</a>
+        <a href="#roadmap" class="hover:text-white transition">Обновления</a>
+      </nav>
+      <a href="FaleLoader.exe" download class="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-sm font-semibold transition shadow-lg shadow-violet-600/25">
+        Скачать Beta
+      </a>
+    </div>
   </header>
-  <section class="hero">
-    <div class="badge">✨ Minecraft Visuals • Fale Loader</div>
-    <h1>Твой Minecraft в новом<br><span>визуальном стиле</span></h1>
-    <p>Плавные 120 FPS анимации, современный HUD, кастомное небо, партиклы и гибкое ClickGUI — без потери производительности.</p>
-    <div class="cta-buttons">
-      <button onclick="startDownload()" class="btn btn-primary">⬇ Скачать Fale Loader</button>
-      <a href="#visuals" class="btn btn-glass">Смотреть модули</a>
+
+  <section class="pt-20 pb-16 px-6 text-center max-w-4xl mx-auto reveal active">
+    <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-zinc-300 mb-6">
+      <span class="w-2 h-2 rounded-full bg-amber-400 beta-dot"></span>
+      <span>Открытое бета-тестирование • Регулярные обновления лаунчера</span>
+    </div>
+
+    <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-[1.1] mb-6">
+      Твой Minecraft в новом
+      <span class="block bg-gradient-to-r from-violet-400 via-fuchsia-400 to-indigo-400 bg-clip-text text-transparent">
+        визуальном стиле
+      </span>
+    </h1>
+
+    <p class="text-zinc-400 text-base sm:text-lg max-w-2xl mx-auto mb-9 leading-relaxed">
+      Современный визуальный клиент и собственный <b class="text-zinc-200">Fale Loader</b>. Плавные анимации, 3D-косметика, информативный HUD и максимальный буст FPS — проект активно развивается и обновляется.
+    </p>
+
+    <div class="flex flex-wrap items-center justify-center gap-4">
+      <a href="FaleLoader.exe" download class="group px-7 py-3.5 rounded-xl bg-violet-600 hover:bg-violet-500 font-semibold text-white transition-all flex items-center gap-2.5 shadow-xl shadow-violet-600/30 hover:scale-105">
+        <span>⬇ Скачать Fale Loader (Beta)</span>
+      </a>
+      <a href="#modules" class="px-7 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 font-semibold text-zinc-200 transition">
+        Изучить функции
+      </a>
+    </div>
+
+    <div class="grid grid-cols-3 gap-4 max-w-lg mx-auto mt-12 pt-8 border-t border-white/5 text-center">
+      <div>
+        <div class="text-2xl font-extrabold text-white">20+</div>
+        <div class="text-xs text-zinc-500 mt-0.5">Визуальных модулей</div>
+      </div>
+      <div>
+        <div class="text-2xl font-extrabold text-white">6</div>
+        <div class="text-xs text-zinc-500 mt-0.5">Встроенных тем</div>
+      </div>
+      <div>
+        <div class="text-2xl font-extrabold text-amber-400">BETA</div>
+        <div class="text-xs text-zinc-500 mt-0.5">Активная разработка</div>
+      </div>
     </div>
   </section>
-  <div class="showcase">
-    <div class="preview-box">
-      <strong>[ Скриншот визуалов Fale Client ]</strong>
-      <span style="font-size: 0.9rem; margin-top: 6px;">ClickGUI • Custom HUD • Trails • ChinaHat • TargetESP</span>
+  <section id="preview" class="px-6 pb-24 max-w-5xl mx-auto reveal">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 px-2">
+      <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Примерить тему сайта:</span>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="setTheme('#8b5cf6', 'rgba(139, 92, 246, 0.35)')" class="px-3 py-1 rounded-lg text-xs font-medium bg-violet-500/20 text-violet-300 border border-violet-500/40 hover:scale-105 transition">Purple Haze</button>
+        <button onclick="setTheme('#06b6d4', 'rgba(6, 182, 212, 0.35)')" class="px-3 py-1 rounded-lg text-xs font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:scale-105 transition">Cyan Neon</button>
+        <button onclick="setTheme('#ef4444', 'rgba(239, 68, 68, 0.35)')" class="px-3 py-1 rounded-lg text-xs font-medium bg-red-500/20 text-red-300 border border-red-500/40 hover:scale-105 transition">Crimson Red</button>
+        <button onclick="setTheme('#10b981', 'rgba(16, 185, 129, 0.35)')" class="px-3 py-1 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:scale-105 transition">Emerald</button>
+        <button onclick="setTheme('#a1a1aa', 'rgba(161, 161, 170, 0.25)')" class="px-3 py-1 rounded-lg text-xs font-medium bg-zinc-500/20 text-zinc-300 border border-zinc-500/40 hover:scale-105 transition">Monochrome</button>
+      </div>
     </div>
-  </div>
-  <section class="section" id="visuals">
-    <h2 class="section-title">Что входит в визуалы</h2>
-    <div class="grid">
-      <div class="card"><h3>🎨 Кастомный HUD & ClickGUI</h3><p>Минималистичное меню с размытием (Blur), плавными анимациями и гибкой настройкой цветовых тем.</p></div>
-      <div class="card"><h3>✨ Эффекты и партиклы</h3><p>Красивые трейлы, частицы при ударах, кастомные плащи, крылья, ChinaHat и подсветка целей.</p></div>
-      <div class="card"><h3>🌌 Атмосфера мира</h3><p>Изменение цвета неба, тумана, времени суток и кастомные шейдерные акценты без просадки FPS.</p></div>
-      <div class="card"><h3>⚙️ Удобные конфиги</h3><p>Сохраняйте свои визуальные пресеты, делитесь ими с друзьями и переключайте стили в один клик.</p></div>
+
+    <div id="preview-box" class="rounded-2xl p-2.5 glass shadow-[0_0_65px_-15px_rgba(139,92,246,0.4)]">
+      <div class="relative rounded-xl overflow-hidden bg-zinc-900/90 aspect-video flex items-center justify-center border border-white/10">
+        <img src="menu.png" alt="Интерфейс Fale Client" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="hidden flex-col items-center justify-center text-center p-8">
+          <div class="w-12 h-12 rounded-xl bg-violet-500/10 border border-violet-500/30 flex items-center justify-center text-violet-400 mb-3 text-xl">🖼</div>
+          <p class="text-zinc-200 font-semibold mb-1">Скриншот меню Fale Client</p>
+          <p class="text-zinc-500 text-xs max-w-md">Загрузи файл <code class="text-violet-400">menu.png</code> в репозиторий на GitHub, и здесь автоматически появится превью интерфейса</p>
+        </div>
+      </div>
     </div>
   </section>
-  <div style="padding: 0 8%;">
-    <div class="loader-banner" id="loader">
-      <div class="loader-info">
-        <h2>Запуск через Fale Loader</h2>
-        <p>Автоматическая установка визуал-мода, быстрые обновления и запуск в один клик без ручной возни с папками.</p>
-      </div>
-      <button onclick="startDownload()" class="btn btn-primary">Скачать Fale Loader (.exe)</button>
+
+  <section id="modules" class="px-6 pb-24 max-w-6xl mx-auto reveal">
+    <div class="text-center mb-14">
+      <h2 class="text-3xl sm:text-4xl font-extrabold mb-3">Модули и функции</h2>
+      <p class="text-zinc-400 text-sm max-w-xl mx-auto">Все настройки удобно сгруппированы по 4 категориям прямо внутри игрового меню</p>
     </div>
-  </div>
-  <footer>© 2026 Fale Client & Fale Loader. All rights reserved.</footer>
-  <div class="modal-overlay" id="downloadModal">
-    <div class="modal">
-      <h3>Загрузка Fale Loader</h3>
-      <p>Если скачивание не началось автоматически, нажмите кнопку ниже. Для запуска файла:</p>
-      <div class="steps-list">
-        <div>1. Откройте скачанный <strong>FaleLoader.exe</strong></div>
-        <div>2. Если появится окно Windows SmartScreen, нажмите <strong>«Подробнее» → «Выполнить в любом случае»</strong></div>
-        <div>3. Нажмите <strong>Launch</strong> для запуска Fale Client</div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-bold text-lg text-violet-400">VISUALS</h3>
+          <span class="text-xs px-2 py-0.5 rounded bg-violet-500/10 text-violet-300">9 функций</span>
+        </div>
+        <ul class="space-y-2.5 text-sm text-zinc-300">
+          <li>• <b class="text-white">Cosmetics Studio [K]</b> — кастомизация внешнего вида</li>
+          <li>• <b class="text-white">ChinaHat & Wings</b> — шляпки и крылья Nightmare</li>
+          <li>• <b class="text-white">JumpCircles & Trails</b> — круги при прыжке и шлейф</li>
+          <li>• <b class="text-white">TargetESP & KillEffect</b> — эффекты и индикатор цели</li>
+          <li>• <b class="text-white">FriendCosmetics & FakePlayer</b></li>
+        </ul>
       </div>
-      <div style="display: flex; gap: 10px; justify-content: center;">
-        <a id="directDownloadLink" href="/FaleLoader.exe" download="FaleLoader.exe" class="btn btn-primary">Скачать файл</a>
-        <button onclick="closeModal()" class="btn btn-glass">Закрыть</button>
+
+      <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-bold text-lg text-cyan-400">HUD</h3>
+          <span class="text-xs px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300">7 функций</span>
+        </div>
+        <ul class="space-y-2.5 text-sm text-zinc-300">
+          <li>• <b class="text-white">Watermark & ArrayList</b> — список включённых модулей</li>
+          <li>• <b class="text-white">Keystrokes</b> — визуализация нажатий клавиш</li>
+          <li>• <b class="text-white">ArmorHUD & Potions</b> — прочность брони и таймер зелий</li>
+          <li>• <b class="text-white">Combo</b> — счётчик серии ударов</li>
+          <li>• <b class="text-white">Coords</b> — аккуратные координаты</li>
+        </ul>
+      </div>
+
+      <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-bold text-lg text-emerald-400">MISC</h3>
+          <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300">Утилиты</span>
+        </div>
+        <ul class="space-y-2.5 text-sm text-zinc-300">
+          <li>• <b class="text-white">FPS Boost</b> — оптимизация рендера и стабильный FPS</li>
+          <li>• <b class="text-white">SmoothZoom [C]</b> — плавное приближение камеры</li>
+          <li>• <b class="text-white">PvPSafe</b> — защита от случайных действий в бою</li>
+          <li>• <b class="text-white">NoHurtCam & Fullbright</b> — комфорт в PvP и темноте</li>
+        </ul>
+      </div>
+
+      <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-bold text-lg text-pink-400">THEMES</h3>
+          <span class="text-xs px-2 py-0.5 rounded bg-pink-500/10 text-pink-300">6 тем</span>
+        </div>
+        <p class="text-xs text-zinc-400 mb-3.5">Мгновенная смена цветовой схемы всего меню и HUD:</p>
+        <div class="flex flex-wrap gap-2 text-xs font-medium">
+          <span class="px-2.5 py-1 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Cyan Neon</span>
+          <span class="px-2.5 py-1 rounded-md bg-violet-500/20 text-violet-300 border border-violet-500/30">Purple Haze</span>
+          <span class="px-2.5 py-1 rounded-md bg-red-500/20 text-red-300 border border-red-500/30">Crimson Red</span>
+          <span class="px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Emerald</span>
+          <span class="px-2.5 py-1 rounded-md bg-zinc-500/20 text-zinc-300 border border-zinc-500/30">Monochrome</span>
+          <span class="px-2.5 py-1 rounded-md rainbow-bg text-white font-bold">Rainbow</span>
+        </div>
       </div>
     </div>
-  </div>
+  </section>
+  <section id="launcher" class="px-6 pb-24 max-w-5xl mx-auto reveal">
+    <div class="glass rounded-3xl p-8 sm:p-10 border border-violet-500/20 relative overflow-hidden">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+        <div class="max-w-xl">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-violet-400 mb-2">⚡ Собственный Fale Loader</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mb-3">Лаунчер в стадии Beta — и он будет постоянно обновляться</h2>
+          <p class="text-zinc-400 text-sm leading-relaxed mb-5">
+            Сейчас доступна ранняя бета-версия <b class="text-zinc-200">Fale Loader</b>. Мы активно дорабатываем интерфейс, оптимизируем запуск и готовим крупное обновление движка лаунчера, чтобы он работал ещё быстрее и стабильнее на любом ПК.
+          </p>
+          <div class="space-y-2 text-xs text-zinc-300">
+            <div class="flex items-center gap-2"><span class="text-violet-400 font-bold">1.</span> Быстрый запуск без сложной ручной установки модов</div>
+            <div class="flex items-center gap-2"><span class="text-violet-400 font-bold">2.</span> Сохранение пользовательских конфигов и тем</div>
+            <div class="flex items-center gap-2"><span class="text-violet-400 font-bold">3.</span> Регулярные патчи с новыми визуалами по отзывам игроков</div>
+          </div>
+        </div>
+
+        <div id="roadmap" class="w-full md:w-80 bg-black/40 rounded-2xl p-5 border border-white/5 space-y-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-zinc-400">План обновлений (Roadmap)</div>
+          <div class="border-l-2 border-emerald-500 pl-3">
+            <div class="text-xs font-bold text-emerald-400">v1.0 Beta — Доступно сейчас</div>
+            <div class="text-xs text-zinc-400 mt-0.5">Базовый релиз: 3D-косметика, HUD, 6 тем и стартовый Fale Loader.</div>
+          </div>
+          <div class="border-l-2 border-amber-400 pl-3">
+            <div class="text-xs font-bold text-amber-400">v1.1 Beta — В разработке</div>
+            <div class="text-xs text-zinc-400 mt-0.5">Новый дизайн лаунчера, автообновление и расширение Cosmetics Studio.</div>
+          </div>
+          <div class="border-l-2 border-zinc-700 pl-3">
+            <div class="text-xs font-bold text-zinc-300">v1.2 — В планах</div>
+            <div class="text-xs text-zinc-500 mt-0.5">Кастомное небо (Custom Sky), новые партиклы и облачные конфиги.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="border-t border-white/5 py-8 px-6 text-center text-xs text-zinc-500">
+    <p>© 2026 Fale Client [BETA] • Разработано Davanoskam</p>
+  </footer>
+
   <script>
-    const LOADER_URL = "/FaleLoader.exe";
-    function startDownload() {
-      document.getElementById("downloadModal").classList.add("active");
-      const link = document.createElement("a");
-      link.href = LOADER_URL;
-      link.download = "FaleLoader.exe";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+    function revealOnScroll() {
+      const reveals = document.querySelectorAll('.reveal');
+      reveals.forEach(el => {
+        const windowHeight = window.innerHeight;
+        const elementTop = el.getBoundingClientRect().top;
+        if (elementTop < windowHeight - 80) {
+          el.classList.add('active');
+        }
+      });
     }
-    function closeModal() { document.getElementById("downloadModal").classList.remove("active"); }
+    window.addEventListener('scroll', revealOnScroll);
+    revealOnScroll();
+
+    function setTheme(color, glow) {
+      document.documentElement.style.setProperty('--accent', color);
+      document.documentElement.style.setProperty('--accent-glow', glow);
+      document.getElementById('logo-dot').style.backgroundColor = color;
+      document.getElementById('logo-dot').style.boxShadow = `0 0 15px ${color}`;
+      document.getElementById('preview-box').style.boxShadow = `0 0 65px -15px ${glow}`;
+    }
   </script>
 </body>
 </html>
